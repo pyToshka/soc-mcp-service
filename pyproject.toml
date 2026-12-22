@@ -1,0 +1,59 @@
+[project]
+name = "soc-mcp-service"
+dynamic = ["version"]
+description = "Retrieval-only MCP server over a SOC knowledge base on Amazon Bedrock AgentCore Runtime"
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "mcp>=2.3,<3",
+    "boto3==1.43.51",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "ruff>=0.15",
+    "mypy>=1.19",
+]
+cdk = [
+    "aws-cdk-lib==2.279.0",
+    "constructs>=10,<11",
+]
+client = [
+    "mcp-proxy-for-aws==2.0.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "cdk", "client"]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "soc_mcp/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["soc_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP032"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["soc_mcp", "infra", "examples"]
+
+[[tool.mypy.overrides]]
+module = ["boto3", "botocore.*", "mcp_proxy_for_aws.*"]
+ignore_missing_imports = true
